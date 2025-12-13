@@ -2,6 +2,39 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [3.1.0] - 2025-12-13
+
+### Added - Phase 3 Extended: Social Features
+- **Guild Weekly Challenges**: Guild-wide collaborative goals
+  - Leaders can create challenges with XP/Gold rewards
+  - All members can contribute progress
+  - Top contributor leaderboard per challenge
+  - Auto-completion when target reached
+  
+- **Friend System**: Connect with other hunters
+  - Search for hunters by name
+  - Send/accept/decline friend requests
+  - View friend profiles with stats
+  - Remove friends
+  
+- **Streak Duels**: Challenge friends to 7-day streak battles
+  - Send duel challenges to friends
+  - Track streak progress during active duels
+  - Winner determined by highest streak at end
+
+### Fixed
+- **Guild RLS Infinite Recursion**: Fixed "infinite recursion detected in policy" error
+  - Created security definer functions for membership checks
+  - Guilds now work correctly without policy loops
+
+### Technical
+- Created `src/pages/Friends.tsx` - Friend management page
+- Created `src/hooks/useFriends.ts` - Friend system logic
+- Created `src/hooks/useGuildChallenges.ts` - Guild challenges hook
+- Created `src/components/GuildChallengesPanel.tsx` - Challenges UI
+- Database: Added friendships, streak_duels, guild_challenges, guild_challenge_contributions tables
+- Database: Added security definer functions (is_guild_member, is_guild_leader, etc.)
+
 ## [3.0.0] - 2025-12-13
 
 ### Added - Phase 3: Guilds & Social Features

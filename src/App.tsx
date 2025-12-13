@@ -71,7 +71,8 @@ const AppContent = () => {
         <Route path="/habits" element={<Habits />} />
         <Route path="/gates" element={<Gates />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
-        <Route path="/guilds" element={<Guilds />} />
+              <Route path="/guilds" element={<Guilds />} />
+              <Route path="/friends" element={<Friends />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/achievements" element={<Achievements />} />
         <Route path="/rewards" element={<Rewards />} />

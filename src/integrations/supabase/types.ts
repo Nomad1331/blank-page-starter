@@ -52,6 +52,118 @@ export type Database = {
           },
         ]
       }
+      friendships: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: Database["public"]["Enums"]["friendship_status"]
+          updated_at: string
+        }
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: Database["public"]["Enums"]["friendship_status"]
+          updated_at?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: Database["public"]["Enums"]["friendship_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      guild_challenge_contributions: {
+        Row: {
+          challenge_id: string
+          contribution: number
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          contribution?: number
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          contribution?: number
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_challenge_contributions_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "guild_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_challenges: {
+        Row: {
+          created_at: string
+          current_value: number
+          description: string | null
+          ends_at: string
+          guild_id: string
+          id: string
+          is_completed: boolean
+          reward_gold: number
+          reward_xp: number
+          starts_at: string
+          target_value: number
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          current_value?: number
+          description?: string | null
+          ends_at?: string
+          guild_id: string
+          id?: string
+          is_completed?: boolean
+          reward_gold?: number
+          reward_xp?: number
+          starts_at?: string
+          target_value?: number
+          title: string
+        }
+        Update: {
+          created_at?: string
+          current_value?: number
+          description?: string | null
+          ends_at?: string
+          guild_id?: string
+          id?: string
+          is_completed?: boolean
+          reward_gold?: number
+          reward_xp?: number
+          starts_at?: string
+          target_value?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_challenges_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guild_invites: {
         Row: {
           created_at: string
@@ -360,6 +472,45 @@ export type Database = {
           },
         ]
       }
+      streak_duels: {
+        Row: {
+          challenged_id: string
+          challenged_streak: number
+          challenger_id: string
+          challenger_streak: number
+          created_at: string
+          ends_at: string
+          id: string
+          starts_at: string
+          status: string
+          winner_id: string | null
+        }
+        Insert: {
+          challenged_id: string
+          challenged_streak?: number
+          challenger_id: string
+          challenger_streak?: number
+          created_at?: string
+          ends_at?: string
+          id?: string
+          starts_at?: string
+          status?: string
+          winner_id?: string | null
+        }
+        Update: {
+          challenged_id?: string
+          challenged_streak?: number
+          challenger_id?: string
+          challenger_streak?: number
+          created_at?: string
+          ends_at?: string
+          id?: string
+          starts_at?: string
+          status?: string
+          winner_id?: string | null
+        }
+        Relationships: []
+      }
       supporters: {
         Row: {
           created_at: string | null
@@ -439,10 +590,24 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_guild_elite_or_higher: {
+        Args: { _guild_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_guild_leader: {
+        Args: { _guild_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_guild_member: {
+        Args: { _guild_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_guild_public: { Args: { _guild_id: string }; Returns: boolean }
       reset_weekly_xp: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      friendship_status: "pending" | "accepted" | "declined" | "blocked"
       guild_access_type: "public" | "private" | "invite_only"
       guild_role: "guild_master" | "vice_master" | "elite" | "member"
       supporter_tier:
@@ -580,6 +745,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      friendship_status: ["pending", "accepted", "declined", "blocked"],
       guild_access_type: ["public", "private", "invite_only"],
       guild_role: ["guild_master", "vice_master", "elite", "member"],
       supporter_tier: [
