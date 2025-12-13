@@ -15,8 +15,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { 
   Castle, Users, Crown, Shield, Swords, MessageSquare, 
   Plus, LogOut, Trash2, Send, Trophy, Zap, Mail,
-  Lock, Globe, UserPlus, Star, Flame
+  Lock, Globe, UserPlus, Star, Flame, Target
 } from 'lucide-react';
+import GuildChallengesPanel from '@/components/GuildChallengesPanel';
 
 const ROLE_COLORS: Record<string, string> = {
   guild_master: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50',
