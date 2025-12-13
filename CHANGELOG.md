@@ -2,6 +2,33 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [3.0.0] - 2025-12-13
+
+### Added - Phase 3: Guilds & Social Features
+- **Guild System**: Create or join guilds (max 50 members)
+  - Guild roles: Guild Master → Vice Master → Elite → Member
+  - Public, Private, or Invite-Only access types
+  - Guild leaderboard ranked by combined power
+  - Real-time guild chat using Supabase Realtime
+  - Invite system for recruiting hunters
+  
+- **Change Password**: Added option in user menu for logged-in users
+  - Secure password update with confirmation
+  - Validation for password length
+  
+- **Rank-Up Animation**: Epic animated effects when hunter rank changes
+  - Full-screen celebration with particles
+  - Rank-specific colors and icons (E→D, D→C, etc.)
+  - Smooth framer-motion animations
+
+### Technical
+- Created `src/pages/Guilds.tsx` - Full guild management page
+- Created `src/hooks/useGuilds.ts` - Guild state and operations
+- Created `src/components/RankUpAnimation.tsx` - Animated rank-up celebration
+- Created `src/components/ChangePasswordModal.tsx` - Password change dialog
+- Database: Added guilds, guild_members, guild_messages, guild_invites tables
+- Added framer-motion dependency for animations
+
 ## [2.2.2] - 2025-12-13
 
 ### Added

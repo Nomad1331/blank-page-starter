@@ -8,6 +8,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { AppSidebar } from "./components/AppSidebar";
 import { NecromancerUnlockPopup } from "./components/NecromancerUnlockPopup";
 import { WhatsNewModal } from "./components/WhatsNewModal";
+import { RankUpAnimation } from "./components/RankUpAnimation";
 import { useVersionCheck } from "./hooks/useVersionCheck";
 import Awakening from "./pages/Awakening";
 import Quests from "./pages/Quests";
@@ -21,6 +22,7 @@ import Contact from "./pages/Contact";
 import Analytics from "./pages/Analytics";
 import Achievements from "./pages/Achievements";
 import Leaderboard from "./pages/Leaderboard";
+import Guilds from "./pages/Guilds";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import { useAchievements } from "./hooks/useAchievements";
@@ -28,7 +30,6 @@ import { AchievementUnlockQueue } from "./components/AchievementUnlockPopup";
 
 const queryClient = new QueryClient();
 
-// Main app content with version checking and changelog
 const AppContent = () => {
   const { checkVersion, markVersionAsSeen, currentVersion } = useVersionCheck();
   const [showWhatsNew, setShowWhatsNew] = useState(false);
@@ -59,6 +60,7 @@ const AppContent = () => {
         currentVersion={currentVersion} 
       />
       <NecromancerUnlockPopup />
+      <RankUpAnimation />
       <AchievementUnlockQueue achievements={newlyUnlocked} onDismiss={dismissUnlocked} />
       <Toaster />
       <Sonner />
@@ -68,11 +70,12 @@ const AppContent = () => {
         <Route path="/quests" element={<Quests />} />
         <Route path="/habits" element={<Habits />} />
         <Route path="/gates" element={<Gates />} />
-        <Route path="/rewards" element={<Rewards />} />
-        <Route path="/customize" element={<Customize />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/guilds" element={<Guilds />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/achievements" element={<Achievements />} />
-        <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/rewards" element={<Rewards />} />
+        <Route path="/customize" element={<Customize />} />
         <Route path="/supporters" element={<Supporters />} />
         <Route path="/faq" element={<FAQ />} />
         <Route path="/contact" element={<Contact />} />

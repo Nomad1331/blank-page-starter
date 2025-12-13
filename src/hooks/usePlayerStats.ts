@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { storage, PlayerStats, calculateTotalXPForLevel, calculateXPForNextLevel } from "@/lib/storage";
 import { toast } from "@/hooks/use-toast";
+import { emitRankUp } from "@/components/RankUpAnimation";
 
 // Event emitter for level up animations
 type LevelUpListener = (level: number, pointsEarned: number) => void;
@@ -105,13 +106,21 @@ export const usePlayerStats = () => {
         });
       }
 
+      const newRank = getRank(newLevel);
+      const oldRank = prev.rank;
+      
+      // Emit rank-up animation if rank changed
+      if (newRank !== oldRank && levelsGained > 0) {
+        setTimeout(() => emitRankUp(oldRank, newRank), 500);
+      }
+
       return {
         ...prev,
-        xp: newTotalXP - calculateTotalXPForLevel(newLevel), // Current progress toward next level
+        xp: newTotalXP - calculateTotalXPForLevel(newLevel),
         totalXP: newTotalXP,
         level: newLevel,
         availablePoints: newPoints,
-        rank: getRank(newLevel),
+        rank: newRank,
       };
     });
   };

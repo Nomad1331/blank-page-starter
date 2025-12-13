@@ -13,8 +13,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { User, LogOut, Globe, Lock, Cloud, CloudOff } from 'lucide-react';
+import { User, LogOut, Globe, Lock, Cloud, CloudOff, KeyRound } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { ChangePasswordModal } from './ChangePasswordModal';
 
 export const UserMenu = () => {
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ export const UserMenu = () => {
   const { cloudProfile, setProfilePublic, migrateLocalToCloud, syncing } = useCloudSync();
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
@@ -58,64 +60,74 @@ export const UserMenu = () => {
     : user.email?.slice(0, 2).toUpperCase() || 'HU';
 
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-9 w-9 rounded-full border border-primary/30">
-          <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-primary/20 text-primary text-xs font-bold">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
-              {cloudProfile?.hunter_name || 'Hunter'}
-            </p>
-            <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
-            </p>
+    <>
+      <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="relative h-9 w-9 rounded-full border border-primary/30">
+            <Avatar className="h-8 w-8">
+              <AvatarFallback className="bg-primary/20 text-primary text-xs font-bold">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56" align="end" forceMount>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm font-medium leading-none">
+                {cloudProfile?.hunter_name || 'Hunter'}
+              </p>
+              <p className="text-xs leading-none text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          
+          {/* Privacy Toggle */}
+          <div className="flex items-center justify-between px-2 py-2">
+            <div className="flex items-center gap-2">
+              {cloudProfile?.is_public ? (
+                <Globe className="h-4 w-4 text-primary" />
+              ) : (
+                <Lock className="h-4 w-4 text-muted-foreground" />
+              )}
+              <span className="text-sm">Public Profile</span>
+            </div>
+            <Switch
+              checked={cloudProfile?.is_public ?? true}
+              onCheckedChange={(checked) => setProfilePublic(checked)}
+            />
           </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        
-        {/* Privacy Toggle */}
-        <div className="flex items-center justify-between px-2 py-2">
-          <div className="flex items-center gap-2">
-            {cloudProfile?.is_public ? (
-              <Globe className="h-4 w-4 text-primary" />
+
+          <DropdownMenuSeparator />
+
+          {/* Sync Data */}
+          <DropdownMenuItem onClick={handleMigrateData} disabled={syncing}>
+            {syncing ? (
+              <CloudOff className="h-4 w-4 mr-2 animate-pulse" />
             ) : (
-              <Lock className="h-4 w-4 text-muted-foreground" />
+              <Cloud className="h-4 w-4 mr-2" />
             )}
-            <span className="text-sm">Public Profile</span>
-          </div>
-          <Switch
-            checked={cloudProfile?.is_public ?? true}
-            onCheckedChange={(checked) => setProfilePublic(checked)}
-          />
-        </div>
+            {syncing ? 'Syncing...' : 'Sync Local Progress'}
+          </DropdownMenuItem>
 
-        <DropdownMenuSeparator />
+          {/* Change Password */}
+          <DropdownMenuItem onClick={() => { setPasswordModalOpen(true); setIsOpen(false); }}>
+            <KeyRound className="h-4 w-4 mr-2" />
+            Change Password
+          </DropdownMenuItem>
 
-        {/* Sync Data */}
-        <DropdownMenuItem onClick={handleMigrateData} disabled={syncing}>
-          {syncing ? (
-            <CloudOff className="h-4 w-4 mr-2 animate-pulse" />
-          ) : (
-            <Cloud className="h-4 w-4 mr-2" />
-          )}
-          {syncing ? 'Syncing...' : 'Sync Local Progress'}
-        </DropdownMenuItem>
+          <DropdownMenuSeparator />
 
-        <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
+            <LogOut className="h-4 w-4 mr-2" />
+            Sign Out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-        <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
-          <LogOut className="h-4 w-4 mr-2" />
-          Sign Out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      <ChangePasswordModal open={passwordModalOpen} onOpenChange={setPasswordModalOpen} />
+    </>
   );
 };
