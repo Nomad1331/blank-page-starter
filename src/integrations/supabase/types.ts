@@ -52,6 +52,153 @@ export type Database = {
           },
         ]
       }
+      guild_invites: {
+        Row: {
+          created_at: string
+          expires_at: string
+          guild_id: string
+          id: string
+          invitee_id: string
+          inviter_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          guild_id: string
+          id?: string
+          invitee_id: string
+          inviter_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          guild_id?: string
+          id?: string
+          invitee_id?: string
+          inviter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_invites_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_members: {
+        Row: {
+          contribution_xp: number
+          guild_id: string
+          id: string
+          joined_at: string
+          role: Database["public"]["Enums"]["guild_role"]
+          user_id: string
+        }
+        Insert: {
+          contribution_xp?: number
+          guild_id: string
+          id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["guild_role"]
+          user_id: string
+        }
+        Update: {
+          contribution_xp?: number
+          guild_id?: string
+          id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["guild_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_members_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_messages: {
+        Row: {
+          created_at: string
+          guild_id: string
+          id: string
+          message: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          guild_id: string
+          id?: string
+          message: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          guild_id?: string
+          id?: string
+          message?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_messages_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guilds: {
+        Row: {
+          access_type: Database["public"]["Enums"]["guild_access_type"]
+          created_at: string
+          description: string | null
+          emblem: string | null
+          id: string
+          master_id: string
+          max_members: number
+          name: string
+          total_power: number
+          updated_at: string
+          weekly_xp: number
+        }
+        Insert: {
+          access_type?: Database["public"]["Enums"]["guild_access_type"]
+          created_at?: string
+          description?: string | null
+          emblem?: string | null
+          id?: string
+          master_id: string
+          max_members?: number
+          name: string
+          total_power?: number
+          updated_at?: string
+          weekly_xp?: number
+        }
+        Update: {
+          access_type?: Database["public"]["Enums"]["guild_access_type"]
+          created_at?: string
+          description?: string | null
+          emblem?: string | null
+          id?: string
+          master_id?: string
+          max_members?: number
+          name?: string
+          total_power?: number
+          updated_at?: string
+          weekly_xp?: number
+        }
+        Relationships: []
+      }
       player_stats: {
         Row: {
           agility: number
@@ -296,6 +443,8 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      guild_access_type: "public" | "private" | "invite_only"
+      guild_role: "guild_master" | "vice_master" | "elite" | "member"
       supporter_tier:
         | "e_rank"
         | "d_rank"
@@ -431,6 +580,8 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      guild_access_type: ["public", "private", "invite_only"],
+      guild_role: ["guild_master", "vice_master", "elite", "member"],
       supporter_tier: [
         "e_rank",
         "d_rank",
