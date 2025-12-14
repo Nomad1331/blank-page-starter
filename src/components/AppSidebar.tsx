@@ -78,7 +78,7 @@ export function AppSidebar({ onOpenChangelog }: AppSidebarProps) {
                     </div>
 
                     {/* Navigation Links */}
-                    <nav className="flex-1 p-4 space-y-1">
+                    <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
                       {navItems.map(({ to, label, icon: Icon }) => (
                         <NavLink
                           key={to}

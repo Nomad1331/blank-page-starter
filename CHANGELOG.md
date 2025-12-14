@@ -2,6 +2,30 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [3.3.0] - 2025-12-14
+
+### Added
+- **Improved Streak Duel System**: New "first to break streak loses" mechanic
+  - Duels no longer have a time limit - they continue until someone breaks their streak
+  - Winner takes all XP from the growing reward pool
+  - Reward pool starts at 10 XP and grows by 3 XP each day
+  - Players can forfeit by clicking "I Broke My Streak" button
+  - XP is automatically awarded to winner
+
+### Fixed
+- **Sidebar Scrollability**: Sidebar now scrolls to show all navigation items
+- **Hunter Profile Modal Avatars**: Fixed class emoji display
+  - Now correctly shows class emoji (⚔️ Fighter, 🗡️ Assassin, 🏹 Hunter, etc.)
+  - Supports custom profile pictures (base64 images)
+  - Fixed dialog accessibility warnings
+- **Profile Modal Class Display**: Avatar field now correctly maps to class emojis instead of showing raw text
+
+### Technical
+- Added `reward_pool` and `last_pool_update` columns to streak_duels table
+- Added `reportStreakBreak` function to useFriends hook
+- Updated HunterProfileModal to use Avatar component with proper class emoji mapping
+- Added VisuallyHidden DialogDescription for accessibility
+
 ## [3.2.0] - 2025-12-14
 
 ### Added

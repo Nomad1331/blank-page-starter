@@ -44,6 +44,7 @@ const Friends = () => {
     removeFriend,
     challengeToStreakDuel,
     respondToStreakDuel,
+    reportStreakBreak,
   } = useFriends();
 
   const [activeTab, setActiveTab] = useState('friends');
@@ -78,13 +79,18 @@ const Friends = () => {
   };
 
   const getDuelStatus = (duel: StreakDuel) => {
-    const now = new Date();
-    const ends = new Date(duel.ends_at);
-    
     if (duel.status === 'pending') return 'pending';
     if (duel.status === 'declined') return 'declined';
-    if (duel.status === 'completed' || now > ends) return 'completed';
+    if (duel.status === 'completed') return 'completed';
     return 'active';
+  };
+
+  const calculateCurrentRewardPool = (duel: StreakDuel) => {
+    if (duel.status !== 'active') return duel.reward_pool || 10;
+    const startDate = new Date(duel.starts_at);
+    const today = new Date();
+    const daysDiff = Math.floor((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+    return 10 + (daysDiff * 3);
   };
 
   const getDuelWinner = (duel: StreakDuel) => {
@@ -93,9 +99,7 @@ const Friends = () => {
         ? duel.challenger_name 
         : duel.challenged_name;
     }
-    if (duel.challenger_streak > duel.challenged_streak) return duel.challenger_name;
-    if (duel.challenged_streak > duel.challenger_streak) return duel.challenged_name;
-    return 'Draw';
+    return null;
   };
 
   if (!user) {
@@ -355,7 +359,7 @@ const Friends = () => {
                   Streak Duels
                 </CardTitle>
                 <CardDescription>
-                  Challenge friends to 7-day streak battles!
+                  First to break their streak loses! Reward pool grows by 3 XP daily.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -399,28 +403,56 @@ const Friends = () => {
                           </div>
 
                           {status === 'active' && (
-                            <div className="grid grid-cols-2 gap-4 mb-3">
-                              <div className="text-center p-3 rounded-lg bg-background/30">
-                                <p className="text-sm text-muted-foreground">{duel.challenger_name}</p>
-                                <p className="text-2xl font-bold text-orange-400">
-                                  {duel.challenger_streak}
-                                  <Flame className="inline h-5 w-5 ml-1" />
-                                </p>
+                            <>
+                              {/* Reward Pool Display */}
+                              <div className="flex items-center justify-center gap-2 mb-3 p-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
+                                <Trophy className="h-5 w-5 text-yellow-400" />
+                                <span className="font-bold text-yellow-400">
+                                  Reward Pool: {calculateCurrentRewardPool(duel)} XP
+                                </span>
+                                <span className="text-xs text-muted-foreground">(+3 daily)</span>
                               </div>
-                              <div className="text-center p-3 rounded-lg bg-background/30">
-                                <p className="text-sm text-muted-foreground">{duel.challenged_name}</p>
-                                <p className="text-2xl font-bold text-orange-400">
-                                  {duel.challenged_streak}
-                                  <Flame className="inline h-5 w-5 ml-1" />
-                                </p>
+                              
+                              {/* Streak Display */}
+                              <div className="grid grid-cols-2 gap-4 mb-3">
+                                <div className="text-center p-3 rounded-lg bg-background/30">
+                                  <p className="text-sm text-muted-foreground">{duel.challenger_name}</p>
+                                  <p className="text-lg font-bold text-orange-400">
+                                    Active
+                                    <Flame className="inline h-5 w-5 ml-1" />
+                                  </p>
+                                </div>
+                                <div className="text-center p-3 rounded-lg bg-background/30">
+                                  <p className="text-sm text-muted-foreground">{duel.challenged_name}</p>
+                                  <p className="text-lg font-bold text-orange-400">
+                                    Active
+                                    <Flame className="inline h-5 w-5 ml-1" />
+                                  </p>
+                                </div>
                               </div>
-                            </div>
+
+                              {/* Report Streak Break Button */}
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                className="w-full"
+                                onClick={() => reportStreakBreak(duel.id)}
+                              >
+                                <XCircle className="h-4 w-4 mr-2" />
+                                I Broke My Streak (Forfeit)
+                              </Button>
+                            </>
                           )}
 
                           {status === 'completed' && (
-                            <div className="flex items-center justify-center gap-2 py-2">
-                              <Trophy className="h-5 w-5 text-yellow-400" />
-                              <span className="font-semibold">Winner: {getDuelWinner(duel)}</span>
+                            <div className="flex flex-col items-center gap-2 py-2">
+                              <div className="flex items-center gap-2">
+                                <Trophy className="h-5 w-5 text-yellow-400" />
+                                <span className="font-semibold">Winner: {getDuelWinner(duel) || 'Unknown'}</span>
+                              </div>
+                              <span className="text-sm text-green-400">
+                                +{duel.reward_pool || 10} XP awarded!
+                              </span>
                             </div>
                           )}
 
@@ -445,9 +477,9 @@ const Friends = () => {
                           )}
 
                           {status === 'active' && (
-                            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                              <Clock className="h-4 w-4" />
-                              Ends: {new Date(duel.ends_at).toLocaleDateString()}
+                            <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-2">
+                              <Clock className="h-3 w-3" />
+                              Started: {new Date(duel.starts_at).toLocaleDateString()}
                             </div>
                           )}
                         </div>

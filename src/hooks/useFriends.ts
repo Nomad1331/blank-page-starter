@@ -36,6 +36,8 @@ export interface StreakDuel {
   starts_at: string;
   ends_at: string;
   winner_id: string | null;
+  reward_pool: number;
+  last_pool_update: string | null;
 }
 
 export const useFriends = () => {
@@ -338,12 +340,15 @@ export const useFriends = () => {
     if (!user) return false;
 
     try {
+      const startDate = new Date();
       const { error } = await supabase
         .from('streak_duels')
         .update({ 
           status: accept ? 'active' : 'declined',
-          starts_at: accept ? new Date().toISOString() : undefined,
-          ends_at: accept ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : undefined,
+          starts_at: accept ? startDate.toISOString() : undefined,
+          ends_at: undefined, // No end date - duel continues until someone breaks streak
+          reward_pool: 10, // Starting pool
+          last_pool_update: accept ? startDate.toISOString().split('T')[0] : undefined,
         })
         .eq('id', duelId);
 
@@ -351,7 +356,58 @@ export const useFriends = () => {
 
       toast({ 
         title: accept ? "Duel Accepted!" : "Duel Declined",
-        description: accept ? "May the best streak win!" : "Duel has been declined."
+        description: accept ? "First to break their streak loses! Reward pool grows by 3 XP daily." : "Duel has been declined."
+      });
+      await fetchStreakDuels();
+      return true;
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Failed", description: error.message });
+      return false;
+    }
+  };
+
+  // Report streak break - loser reports, winner gets XP
+  const reportStreakBreak = async (duelId: string) => {
+    if (!user) return false;
+
+    try {
+      const duel = streakDuels.find(d => d.id === duelId);
+      if (!duel || duel.status !== 'active') {
+        toast({ variant: "destructive", title: "Error", description: "Duel not found or not active." });
+        return false;
+      }
+
+      // Calculate days since start and update reward pool
+      const startDate = new Date(duel.starts_at);
+      const today = new Date();
+      const daysDiff = Math.floor((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+      const finalRewardPool = 10 + (daysDiff * 3);
+
+      // The person reporting is the loser, the other is the winner
+      const winnerId = user.id === duel.challenger_id ? duel.challenged_id : duel.challenger_id;
+
+      const { error: updateError } = await supabase
+        .from('streak_duels')
+        .update({
+          status: 'completed',
+          winner_id: winnerId,
+          reward_pool: finalRewardPool,
+        })
+        .eq('id', duelId);
+
+      if (updateError) throw updateError;
+
+      // Award XP to winner
+      const { error: xpError } = await supabase.rpc('add_player_xp', {
+        _user_id: winnerId,
+        _xp_amount: finalRewardPool,
+      });
+
+      if (xpError) console.error('Failed to award XP:', xpError);
+
+      toast({ 
+        title: "Streak Broken!", 
+        description: `You lost the duel. Your opponent wins ${finalRewardPool} XP!`
       });
       await fetchStreakDuels();
       return true;
@@ -381,6 +437,7 @@ export const useFriends = () => {
     removeFriend,
     challengeToStreakDuel,
     respondToStreakDuel,
+    reportStreakBreak,
     refetch: () => Promise.all([fetchFriends(), fetchFriendRequests(), fetchStreakDuels()]),
   };
 };

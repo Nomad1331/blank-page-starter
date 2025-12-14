@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Crown, Shield, Zap, Brain, Heart, Eye, Flame, Trophy, Star, Swords } from 'lucide-react';
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 
 interface HunterProfileModalProps {
   open: boolean;
@@ -31,6 +33,20 @@ interface StatsData {
   sense: number;
   selected_card_frame: string | null;
 }
+
+// Class emoji mapping - same as PlayerProfileCard
+const CLASS_EMOJIS: Record<string, string> = {
+  fighter: "⚔️",
+  warrior: "⚔️",
+  tanker: "🛡️",
+  mage: "🔮",
+  assassin: "🗡️",
+  ranger: "🏹",
+  healer: "💚",
+  hunter: "🏹",
+  necromancer: "💀",
+  default: "⚔️",
+};
 
 const RANK_STYLES: Record<string, { bg: string; border: string; text: string; glow: string }> = {
   'E-Rank': { bg: 'bg-gray-900/80', border: 'border-gray-500', text: 'text-gray-300', glow: 'shadow-gray-500/30' },
@@ -101,14 +117,20 @@ export const HunterProfileModal = ({ open, onOpenChange, userId, hunterName }: H
         ) : (
           <>
             <DialogHeader className="text-center space-y-4">
+              <VisuallyHidden>
+                <DialogDescription>Hunter profile for {hunterName}</DialogDescription>
+              </VisuallyHidden>
               {/* Avatar with glowing ring */}
               <div className="relative mx-auto">
                 <div className={`absolute inset-0 rounded-full blur-lg ${rankStyle.bg} opacity-60`} />
-                <div className={`relative w-24 h-24 rounded-full border-4 ${rankStyle.border} flex items-center justify-center ${rankStyle.bg} shadow-xl`}>
-                  <span className="text-4xl">
-                    {profile?.avatar === 'default' || !profile?.avatar ? '⚔️' : profile.avatar}
-                  </span>
-                </div>
+                <Avatar className={`relative w-24 h-24 border-4 ${rankStyle.border} shadow-xl`}>
+                  {profile?.avatar?.startsWith('data:') ? (
+                    <AvatarImage src={profile.avatar} alt={hunterName} className="object-cover" />
+                  ) : null}
+                  <AvatarFallback className={`text-4xl ${rankStyle.bg}`}>
+                    {CLASS_EMOJIS[profile?.avatar || 'default'] || CLASS_EMOJIS.default}
+                  </AvatarFallback>
+                </Avatar>
                 {/* Rank badge overlay */}
                 <div className={`absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full border ${rankStyle.border} ${rankStyle.bg} ${rankStyle.text} text-xs font-bold shadow-lg`}>
                   {stats?.rank}
