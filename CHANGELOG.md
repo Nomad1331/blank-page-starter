@@ -2,6 +2,32 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [3.2.0] - 2025-12-14
+
+### Added
+- **Hunter Profile Modal**: Click any guild member or friend to view their detailed profile
+  - Shows level, rank, power, and all 5 combat stats with progress bars
+  - Total XP and weekly XP display
+  - Rank-based color theming matching Solo Leveling aesthetic
+  
+- **Friends in Sidebar**: Friends page now accessible from main navigation
+
+### Changed
+- **Simplified Guild Access Types**: Removed "Private" option, keeping only:
+  - **Public**: Anyone can see and join
+  - **Invite Only**: Anyone can see, but only invited members can join
+  
+### Fixed
+- **Guild Creation for Non-Public Guilds**: Fixed RLS policy error when creating invite-only guilds
+  - Guild creators can now see their own guild immediately after creation
+  - Invite-only guilds are visible to all but require invitation to join
+
+### Technical
+- Updated `src/pages/Guilds.tsx` - Added profile viewing for guild members
+- Updated `src/pages/Friends.tsx` - Now uses HunterProfileModal for friend profiles
+- Updated `src/components/AppSidebar.tsx` - Added Friends navigation link
+- Database: Updated guild RLS policies for proper access type handling
+
 ## [3.1.0] - 2025-12-13
 
 ### Added - Phase 3 Extended: Social Features

@@ -15,8 +15,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { 
   Castle, Users, Crown, Shield, Swords, MessageSquare, 
   Plus, LogOut, Trash2, Send, Trophy, Zap, Mail,
-  Lock, Globe, UserPlus, Star, Flame, Target
+  Globe, UserPlus, Star, Flame, Target, Eye
 } from 'lucide-react';
+import { HunterProfileModal } from '@/components/HunterProfileModal';
 import GuildChallengesPanel from '@/components/GuildChallengesPanel';
 
 const ROLE_COLORS: Record<string, string> = {
@@ -35,7 +36,6 @@ const ROLE_LABELS: Record<string, string> = {
 
 const ACCESS_ICONS: Record<string, React.ReactNode> = {
   public: <Globe className="h-4 w-4" />,
-  private: <Lock className="h-4 w-4" />,
   invite_only: <UserPlus className="h-4 w-4" />,
 };
 
@@ -63,10 +63,11 @@ const Guilds = () => {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [guildName, setGuildName] = useState('');
   const [guildDescription, setGuildDescription] = useState('');
-  const [accessType, setAccessType] = useState<'public' | 'private' | 'invite_only'>('public');
+  const [accessType, setAccessType] = useState<'public' | 'invite_only'>('public');
   const [messageInput, setMessageInput] = useState('');
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDisband, setConfirmDisband] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<GuildMember | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Scroll to bottom of messages
@@ -325,20 +326,29 @@ const Guilds = () => {
                         {guildMembers.map((member) => (
                           <div
                             key={member.id}
-                            className="flex items-center justify-between p-2 rounded-lg bg-background/30"
+                            className="flex items-center justify-between p-2 rounded-lg bg-background/30 hover:bg-background/50 cursor-pointer transition-colors"
+                            onClick={() => setSelectedMember(member)}
                           >
-                            <div>
-                              <p className="font-medium">{member.hunter_name}</p>
-                              <p className="text-xs text-muted-foreground">
-                                Lv. {member.level} • {member.power} PWR
-                              </p>
+                            <div className="flex items-center gap-3">
+                              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center">
+                                <span className="text-sm font-bold">{member.hunter_name?.charAt(0)}</span>
+                              </div>
+                              <div>
+                                <p className="font-medium">{member.hunter_name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  Lv. {member.level} • {member.power} PWR
+                                </p>
+                              </div>
                             </div>
-                            <Badge variant="outline" className={ROLE_COLORS[member.role]}>
-                              {member.role === 'guild_master' && <Crown className="h-3 w-3 mr-1" />}
-                              {member.role === 'vice_master' && <Shield className="h-3 w-3 mr-1" />}
-                              {member.role === 'elite' && <Swords className="h-3 w-3 mr-1" />}
-                              {ROLE_LABELS[member.role]}
-                            </Badge>
+                            <div className="flex items-center gap-2">
+                              <Eye className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100" />
+                              <Badge variant="outline" className={ROLE_COLORS[member.role]}>
+                                {member.role === 'guild_master' && <Crown className="h-3 w-3 mr-1" />}
+                                {member.role === 'vice_master' && <Shield className="h-3 w-3 mr-1" />}
+                                {member.role === 'elite' && <Swords className="h-3 w-3 mr-1" />}
+                                {ROLE_LABELS[member.role]}
+                              </Badge>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -510,16 +520,10 @@ const Guilds = () => {
                         Public - Anyone can join
                       </div>
                     </SelectItem>
-                    <SelectItem value="private">
-                      <div className="flex items-center gap-2">
-                        <Lock className="h-4 w-4" />
-                        Private - Hidden from browse
-                      </div>
-                    </SelectItem>
                     <SelectItem value="invite_only">
                       <div className="flex items-center gap-2">
                         <UserPlus className="h-4 w-4" />
-                        Invite Only - Requires invitation
+                        Invite Only - Visible but requires invitation
                       </div>
                     </SelectItem>
                   </SelectContent>
@@ -589,6 +593,14 @@ const Guilds = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Hunter Profile Modal */}
+        <HunterProfileModal
+          open={!!selectedMember}
+          onOpenChange={(open) => !open && setSelectedMember(null)}
+          userId={selectedMember?.user_id || ''}
+          hunterName={selectedMember?.hunter_name || ''}
+        />
       </div>
     </main>
   );

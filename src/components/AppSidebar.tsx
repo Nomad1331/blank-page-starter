@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Swords, Target, Trophy, Zap, Crown, Palette, Gift, Sparkles, HelpCircle, Mail, BarChart3, Award, Medal, Castle } from "lucide-react";
+import { Swords, Target, Trophy, Zap, Crown, Palette, Gift, Sparkles, HelpCircle, Mail, BarChart3, Award, Medal, Castle, Users } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ const navItems = [
   { to: "/gates", label: "Gates", icon: Swords },
   { to: "/leaderboard", label: "Leaderboard", icon: Medal },
   { to: "/guilds", label: "Guilds", icon: Castle },
+  { to: "/friends", label: "Friends", icon: Users },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/achievements", label: "Achievements", icon: Award },
   { to: "/rewards", label: "Rewards", icon: Gift },

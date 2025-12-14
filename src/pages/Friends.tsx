@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { HunterProfileModal } from '@/components/HunterProfileModal';
 
 const RANK_COLORS: Record<string, string> = {
   'E-Rank': 'text-slate-400',
@@ -460,60 +461,13 @@ const Friends = () => {
         </Tabs>
       </div>
 
-      {/* Friend Profile Dialog */}
-      <Dialog open={!!selectedFriend} onOpenChange={() => setSelectedFriend(null)}>
-        <DialogContent className="border-primary/30 bg-card">
-          <DialogHeader>
-            <DialogTitle className="font-orbitron flex items-center gap-2">
-              <Eye className="h-5 w-5 text-primary" />
-              Hunter Profile
-            </DialogTitle>
-          </DialogHeader>
-          {selectedFriend && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-full bg-primary/20 flex items-center justify-center border-2 border-primary/50">
-                  <span className="font-bold text-2xl">{selectedFriend.hunter_name.charAt(0)}</span>
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold">{selectedFriend.hunter_name}</h3>
-                  <p className="text-muted-foreground">{selectedFriend.title}</p>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-3 gap-3">
-                <div className="text-center p-3 rounded-lg bg-background/30">
-                  <p className="text-sm text-muted-foreground">Level</p>
-                  <p className="text-xl font-bold">{selectedFriend.level}</p>
-                </div>
-                <div className="text-center p-3 rounded-lg bg-background/30">
-                  <p className="text-sm text-muted-foreground">Rank</p>
-                  <p className={`text-xl font-bold ${RANK_COLORS[selectedFriend.rank]}`}>
-                    {selectedFriend.rank.replace('-Rank', '')}
-                  </p>
-                </div>
-                <div className="text-center p-3 rounded-lg bg-background/30">
-                  <p className="text-sm text-muted-foreground">Power</p>
-                  <p className="text-xl font-bold text-primary">{selectedFriend.power}</p>
-                </div>
-              </div>
-            </div>
-          )}
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (selectedFriend) challengeToStreakDuel(selectedFriend.friend_id);
-                setSelectedFriend(null);
-              }}
-              className="border-orange-500/50 text-orange-400 hover:bg-orange-500/10"
-            >
-              <Swords className="h-4 w-4 mr-2" />
-              Challenge to Duel
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Hunter Profile Modal */}
+      <HunterProfileModal
+        open={!!selectedFriend}
+        onOpenChange={(open) => !open && setSelectedFriend(null)}
+        userId={selectedFriend?.friend_id || ''}
+        hunterName={selectedFriend?.hunter_name || ''}
+      />
 
       {/* Confirm Remove Dialog */}
       <Dialog open={!!confirmRemove} onOpenChange={() => setConfirmRemove(null)}>
