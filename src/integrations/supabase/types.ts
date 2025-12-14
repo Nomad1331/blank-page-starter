@@ -481,6 +481,8 @@ export type Database = {
           created_at: string
           ends_at: string
           id: string
+          last_pool_update: string | null
+          reward_pool: number
           starts_at: string
           status: string
           winner_id: string | null
@@ -493,6 +495,8 @@ export type Database = {
           created_at?: string
           ends_at?: string
           id?: string
+          last_pool_update?: string | null
+          reward_pool?: number
           starts_at?: string
           status?: string
           winner_id?: string | null
@@ -505,6 +509,8 @@ export type Database = {
           created_at?: string
           ends_at?: string
           id?: string
+          last_pool_update?: string | null
+          reward_pool?: number
           starts_at?: string
           status?: string
           winner_id?: string | null
