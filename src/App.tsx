@@ -23,6 +23,7 @@ import Analytics from "./pages/Analytics";
 import Achievements from "./pages/Achievements";
 import Leaderboard from "./pages/Leaderboard";
 import Guilds from "./pages/Guilds";
+import Friends from "./pages/Friends";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import { useAchievements } from "./hooks/useAchievements";
